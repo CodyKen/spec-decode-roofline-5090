@@ -1,5 +1,6 @@
 import argparse
 from pathlib import Path
+import json
 
 
 def parse_args():
@@ -19,8 +20,26 @@ def parse_args():
     return parser.parse_args()
 
 
+def load_run_data(run_dir, policy, seed):
+    path = run_dir / f"{policy}_seed{seed}.json"
+
+    with open(path, "r") as f:
+        data = json.load(f)
+
+    return data
+
+
 def main():
     args = parse_args()
+
+    policies = args.policies.split(",")
+
+    for policy in policies:
+        data = load_run_data(args.run, policy, args.seed)
+
+        print(f"Policy: {policy}")
+        print(f"Requests: {len(data['requests'])}")
+        print(f"Timeline samples: {len(data['timeline'])}")
 
 
 if __name__ == "__main__":
