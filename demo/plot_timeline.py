@@ -2,6 +2,7 @@ import argparse
 from pathlib import Path
 import json
 import math
+from statistics import median
 
 
 def parse_args():
@@ -139,7 +140,25 @@ def compute_spec_metrics(timeline, bin_size):
         acceptance_length[index] = 1.0 + accepted / drafts
 
     return actual_k, acceptance_length
-    
+
+
+def compute_median_tpot(requests, bin_size):
+    bins = group_by_time(requests, "arrival_s", bin_size)
+
+    median_tpot = {}
+
+    for index, records in bins.items():
+        values = []
+
+        for record in records:
+            if record["tpot_ms"] is not None:
+                values.append(record["tpot_ms"])
+
+        if values:
+            median_tpot[index] = median(values)
+
+    return median_tpot
+
 
 def main():
     args = parse_args()
