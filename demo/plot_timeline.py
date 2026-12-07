@@ -67,7 +67,7 @@ def compute_arrival_rate(requests, bin_size):
         arrival_rate[index] = count / bin_size
 
     return arrival_rate
-    
+
 
 def compute_queue_metrics(timeline, bin_size):
     bins = group_by_time(timeline, "t", bin_size)
@@ -87,6 +87,59 @@ def compute_queue_metrics(timeline, bin_size):
         waiting[index] = waiting_total / len(records)
 
     return running, waiting
+
+def compute_spec_metrics(timeline, bin_size):
+    if bin_size <= 0:
+        raise ValueError("Bin size must be positive")
+
+    totals = {}
+    actual_k = {}
+    acceptance_length = {}
+
+    timeline = sorted(timeline, key=lambda record: record["t"])
+
+    for i in range(1, len(timeline)):
+        previous = timeline[i - 1]
+        current = timeline[i]
+
+        if current["t"] < 0:
+            continue
+
+        drafts = (
+            current["vllm:spec_decode_num_drafts_total"]
+            - previous["vllm:spec_decode_num_drafts_total"]
+        )
+
+        draft_tokens = (
+            current["vllm:spec_decode_num_draft_tokens_total"]
+            - previous["vllm:spec_decode_num_draft_tokens_total"]
+        )
+
+        accepted = (
+            current["vllm:spec_decode_num_accepted_tokens_total"]
+            - previous["vllm:spec_decode_num_accepted_tokens_total"]
+        )
+
+        if drafts <= 0 or draft_tokens < 0 or accepted < 0:
+            continue
+
+        index = get_bin_index(current["t"], bin_size)
+
+        if index not in totals:
+            totals[index] = [0, 0, 0]
+
+        totals[index][0] += drafts
+        totals[index][1] += draft_tokens
+        totals[index][2] += accepted
+
+    for index, values in totals.items():
+        drafts, draft_tokens, accepted = values
+
+        actual_k[index] = draft_tokens / drafts
+        acceptance_length[index] = 1.0 + accepted / drafts
+
+    return actual_k, acceptance_length
+    
 
 def main():
     args = parse_args()
