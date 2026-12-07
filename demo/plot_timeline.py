@@ -5,6 +5,7 @@ import math
 from statistics import median
 import sys
 import yaml
+import matplotlib.pyplot as plt
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
@@ -228,6 +229,26 @@ def align_metric(metric, num_bins, fill_value=float("nan")):
         values.append(metric.get(index, fill_value))
 
     return values
+
+
+def plot_timeline(run_dir, seed, policies, bin_size, slo, duration=180):
+    times = build_time_axis(duration, bin_size)
+    num_bins = len(times)
+
+    fig, axes = plt.subplots(
+        5, 1, figsize=(12, 14), sharex=True
+    )
+
+    trace = load_trace(run_dir, seed)
+    rates = compute_trace_arrival_rate(trace, bin_size)
+
+    axes[0].plot(
+        times, align_metric(rates, num_bins, 0.0)
+    )
+
+    axes[0].set_ylabel("Arrival Rate (req/s)")
+
+    return fig, axes
 
 
 def main():
