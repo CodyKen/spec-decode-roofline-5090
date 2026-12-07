@@ -6,6 +6,7 @@ from statistics import median
 import sys
 import yaml
 import matplotlib.pyplot as plt
+from matplotlib.ticker import PercentFormatter
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
@@ -282,12 +283,14 @@ def plot_timeline(run_dir, seed, policies, bin_size, slo, duration=180):
             data["timeline"], bin_size
         )
 
-        axes[2].plot(
-            times,
-            align_metric(actual_k, num_bins),
-            color=running_line.get_color(),
-            label=policy
-        )
+        if actual_k:
+            axes[2].plot(
+                times,
+                align_metric(actual_k, num_bins),
+                color=running_line.get_color(),
+                label=policy
+            )
+
         median_tpot = compute_median_tpot(
             data["requests"], bin_size
         )
@@ -319,6 +322,28 @@ def plot_timeline(run_dir, seed, policies, bin_size, slo, duration=180):
 
     axes[4].set_ylabel("SLO Attainment")
     axes[4].legend()
+    axes[3].axhline(
+        y=slo["tpot_ms"],
+        color="gray",
+        linestyle="--",
+        label="TPOT SLO"
+    )
+    axes[3].legend()
+
+    axes[4].set_ylim(0, 1.05)
+    axes[4].yaxis.set_major_formatter(PercentFormatter(1.0))
+    axes[4].set_xlabel("Time (s)")
+
+    for ax in axes:
+        ax.grid(True, alpha=0.25)
+        ax.set_xlim(0, duration)
+
+    fig.suptitle(
+        f"Dynamic Workload Timeline (Seed {seed})",
+        fontsize=14
+    )
+
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
     return fig, axes
 
 
