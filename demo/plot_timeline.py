@@ -3,6 +3,13 @@ from pathlib import Path
 import json
 import math
 from statistics import median
+import sys
+import yaml
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO))
+
+from scripts.summarize_goodput import met
 
 
 def parse_args():
@@ -158,6 +165,24 @@ def compute_median_tpot(requests, bin_size):
             median_tpot[index] = median(values)
 
     return median_tpot
+
+
+def compute_slo_attainment(requests, bin_size, slo):
+    bins = group_by_time(requests, "arrival_s", bin_size)
+
+    attainment = {}
+    met_counts = {}
+
+    for index, records in bins.items():
+        count = 0
+
+        for record in records:
+            count += met(record, slo)
+
+        met_counts[index] = count
+        attainment[index] = count / len(records)
+
+    return attainment, met_counts
 
 
 def main():
