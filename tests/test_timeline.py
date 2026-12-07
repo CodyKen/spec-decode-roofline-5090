@@ -1,11 +1,11 @@
 import json
 from pathlib import Path
+import sys
 
 import pytest
-from demo.plot_timeline import (
-    load_run_data,
-    compute_slo_attainment,
-)
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO))
 
 from demo.plot_timeline import (
     compute_arrival_rate,
