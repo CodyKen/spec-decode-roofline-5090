@@ -67,6 +67,26 @@ def compute_arrival_rate(requests, bin_size):
         arrival_rate[index] = count / bin_size
 
     return arrival_rate
+    
+
+def compute_queue_metrics(timeline, bin_size):
+    bins = group_by_time(timeline, "t", bin_size)
+
+    running = {}
+    waiting = {}
+
+    for index, records in bins.items():
+        running_total = 0
+        waiting_total = 0
+
+        for record in records:
+            running_total += record["vllm:num_requests_running"]
+            waiting_total += record["vllm:num_requests_waiting"]
+
+        running[index] = running_total / len(records)
+        waiting[index] = waiting_total / len(records)
+
+    return running, waiting
 
 def main():
     args = parse_args()
