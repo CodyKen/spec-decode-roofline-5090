@@ -288,11 +288,37 @@ def plot_timeline(run_dir, seed, policies, bin_size, slo, duration=180):
             color=running_line.get_color(),
             label=policy
         )
+        median_tpot = compute_median_tpot(
+            data["requests"], bin_size
+        )
+
+        axes[3].plot(
+            times,
+            align_metric(median_tpot, num_bins),
+            color=running_line.get_color(),
+            label=policy
+        )
+
+        attainment, met_counts = compute_slo_attainment(
+            data["requests"], bin_size, slo
+        )
+
+        axes[4].plot(
+            times,
+            align_metric(attainment, num_bins),
+            color=running_line.get_color(),
+            label=policy
+        )
 
     axes[1].set_ylabel("Requests")
     axes[1].legend()
     axes[2].set_ylabel("Actual K")
     axes[2].legend()
+    axes[3].set_ylabel("Median TPOT (ms)")
+    axes[3].legend()
+
+    axes[4].set_ylabel("SLO Attainment")
+    axes[4].legend()
     return fig, axes
 
 
