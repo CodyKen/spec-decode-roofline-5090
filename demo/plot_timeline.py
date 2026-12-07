@@ -28,6 +28,10 @@ def parse_args():
     )
     parser.add_argument("--bin", type=float, default=5)
 
+    parser.add_argument("--duration", type=float, default=180)
+    parser.add_argument("--slo", type=Path, default=REPO / "configs/slo.yaml")
+    parser.add_argument("--output", type=Path, required=True)
+
     return parser.parse_args()
 
 
@@ -352,12 +356,24 @@ def main():
 
     policies = args.policies.split(",")
 
-    for policy in policies:
-        data = load_run_data(args.run, policy, args.seed)
+    with open(args.slo, "r") as f:
+        slo = yaml.safe_load(f)
 
-        print(f"Policy: {policy}")
-        print(f"Requests: {len(data['requests'])}")
-        print(f"Timeline samples: {len(data['timeline'])}")
+    fig, axes = plot_timeline(
+        args.run,
+        args.seed,
+        policies,
+        args.bin,
+        slo,
+        args.duration
+    )
+
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+
+    fig.savefig(args.output, dpi=150)
+    plt.close(fig)
+
+    print(f"Figure saved to {args.output}")
 
 
 if __name__ == "__main__":
