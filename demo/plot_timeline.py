@@ -5,11 +5,12 @@ import math
 from statistics import median
 import sys
 import yaml
-import matplotlib.pyplot as plt
-from matplotlib.ticker import PercentFormatter
-plt.rcParams["axes.prop_cycle"] = plt.cycler(
-    color=["#0072B2", "#E69F00", "#009E73", "#CC79A7"]
-)
+
+# import matplotlib.pyplot as plt
+# from matplotlib.ticker import PercentFormatter
+# plt.rcParams["axes.prop_cycle"] = plt.cycler(
+#     color=["#0072B2", "#E69F00", "#009E73", "#CC79A7"]
+# )
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
@@ -250,6 +251,14 @@ def align_metric(metric, num_bins, fill_value=float("nan")):
 
 
 def plot_timeline(run_dir, seed, policies, bin_size, slo, duration=180):
+
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import PercentFormatter
+
+    plt.rcParams["axes.prop_cycle"] = plt.cycler(
+        color=["#0072B2", "#E69F00", "#009E73", "#CC79A7"]
+    )
+
     times = build_time_axis(duration, bin_size)
     num_bins = len(times)
 
@@ -350,7 +359,10 @@ def plot_timeline(run_dir, seed, policies, bin_size, slo, duration=180):
 
 
 def main():
+    import matplotlib.pyplot as plt
+
     args = parse_args()
+    
 
     policies = args.policies.split(",")
 
