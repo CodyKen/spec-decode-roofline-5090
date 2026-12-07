@@ -96,7 +96,7 @@ def compute_trace_arrival_rate(trace, bin_size):
         requests.append({"arrival_s": record["t"]})
 
     return compute_arrival_rate(requests, bin_size)
-    
+
 
 def compute_queue_metrics(timeline, bin_size):
     bins = group_by_time(timeline, "t", bin_size)
@@ -204,6 +204,30 @@ def compute_slo_attainment(requests, bin_size, slo):
         attainment[index] = count / len(records)
 
     return attainment, met_counts
+
+
+
+def build_time_axis(duration, bin_size):
+    if duration <= 0 or bin_size <= 0:
+        raise ValueError("Duration and bin size must be positive")
+
+    num_bins = math.ceil(duration / bin_size)
+
+    times = []
+
+    for index in range(num_bins):
+        times.append(index * bin_size)
+
+    return times
+
+
+def align_metric(metric, num_bins, fill_value=float("nan")):
+    values = []
+
+    for index in range(num_bins):
+        values.append(metric.get(index, fill_value))
+
+    return values
 
 
 def main():
