@@ -278,8 +278,21 @@ def plot_timeline(run_dir, seed, policies, bin_size, slo, duration=180):
             label=f"{policy} waiting"
         )
 
+        actual_k, al = compute_spec_metrics(
+            data["timeline"], bin_size
+        )
+
+        axes[2].plot(
+            times,
+            align_metric(actual_k, num_bins),
+            color=running_line.get_color(),
+            label=policy
+        )
+
     axes[1].set_ylabel("Requests")
     axes[1].legend()
+    axes[2].set_ylabel("Actual K")
+    axes[2].legend()
     return fig, axes
 
 
