@@ -54,7 +54,20 @@ def group_by_time(records, time_key, bin_size):
 
     return bins
 
-    
+def compute_arrival_rate(requests, bin_size):
+    bins = group_by_time(requests, "arrival_s", bin_size)
+
+    if not bins:
+        return {}
+
+    arrival_rate = {}
+
+    for index in range(max(bins) + 1):
+        count = len(bins.get(index, []))
+        arrival_rate[index] = count / bin_size
+
+    return arrival_rate
+
 def main():
     args = parse_args()
 
