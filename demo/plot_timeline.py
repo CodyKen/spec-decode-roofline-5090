@@ -247,7 +247,29 @@ def plot_timeline(run_dir, seed, policies, bin_size, slo, duration=180):
     )
 
     axes[0].set_ylabel("Arrival Rate (req/s)")
+    for policy in policies:
+        data = load_run_data(run_dir, policy, seed)
 
+        running, waiting = compute_queue_metrics(
+            data["timeline"], bin_size
+        )
+
+        running_line, = axes[1].plot(
+            times,
+            align_metric(running, num_bins),
+            label=f"{policy} running"
+        )
+
+        axes[1].plot(
+            times,
+            align_metric(waiting, num_bins),
+            color=running_line.get_color(),
+            linestyle="--",
+            label=f"{policy} waiting"
+        )
+
+    axes[1].set_ylabel("Requests")
+    axes[1].legend()
     return fig, axes
 
 
