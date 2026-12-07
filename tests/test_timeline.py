@@ -1,4 +1,11 @@
+import json
+from pathlib import Path
+
 import pytest
+from demo.plot_timeline import (
+    load_run_data,
+    compute_slo_attainment,
+)
 
 from demo.plot_timeline import (
     compute_arrival_rate,
@@ -67,3 +74,42 @@ def test_invalid_bin_size():
     """Check rejection of invalid window sizes."""
     with pytest.raises(ValueError):
         build_time_axis(180, 0)
+
+
+@pytest.mark.parametrize(
+    "policy",
+    ["nosd", "k3", "doc_table", "ours_profile"]
+)
+
+@pytest.mark.parametrize("seed", [101, 102, 103])
+def test_goodput_consistency(policy, seed):
+    """Compare timeline goodput with the original summary."""
+
+    run_dir = Path(
+        "results/raw/e7/20261110_153312_main"
+    )
+
+    summary_path = Path(
+        "results/summary/e7_goodput_main.json"
+    )
+
+    with open(summary_path, "r") as f:
+        summary = json.load(f)
+
+    data = load_run_data(run_dir, policy, seed)
+
+    attainment, met_counts = compute_slo_attainment(
+        data["requests"], 5, summary["slo"]
+    )
+
+    actual_goodput = sum(met_counts.values()) / 180
+
+    seed_index = summary["seeds"].index(seed)
+
+    expected_goodput = (
+        summary["policies"][policy]["per_seed"][seed_index]
+    )
+
+    assert actual_goodput == pytest.approx(
+        expected_goodput, abs=1e-9
+    )
