@@ -7,6 +7,9 @@ import sys
 import yaml
 import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter
+plt.rcParams["axes.prop_cycle"] = plt.cycler(
+    color=["#0072B2", "#E69F00", "#009E73", "#CC79A7"]
+)
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
@@ -342,12 +345,7 @@ def plot_timeline(run_dir, seed, policies, bin_size, slo, duration=180):
         ax.grid(True, alpha=0.25)
         ax.set_xlim(0, duration)
 
-    fig.suptitle(
-        f"Dynamic Workload Timeline (Seed {seed})",
-        fontsize=14
-    )
-
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
+    fig.tight_layout()
     return fig, axes
 
 
@@ -370,7 +368,7 @@ def main():
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
 
-    fig.savefig(args.output, dpi=150)
+    fig.savefig(args.output, dpi=200)
     plt.close(fig)
 
     print(f"Figure saved to {args.output}")
