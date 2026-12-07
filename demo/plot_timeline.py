@@ -134,6 +134,16 @@ def compute_spec_metrics(timeline, bin_size):
 
         if current["t"] < 0:
             continue
+            
+        counter_keys = [
+            "vllm:spec_decode_num_drafts_total",
+            "vllm:spec_decode_num_draft_tokens_total",
+            "vllm:spec_decode_num_accepted_tokens_total"
+        ]
+
+        if any(key not in current or key not in previous
+               for key in counter_keys):
+            continue
 
         drafts = (
             current["vllm:spec_decode_num_drafts_total"]
