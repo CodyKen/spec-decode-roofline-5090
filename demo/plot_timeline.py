@@ -195,7 +195,7 @@ def compute_median_tpot(requests, bin_size):
         values = []
 
         for record in records:
-            if record["tpot_ms"] is not None:
+            if record.get("tpot_ms") is not None:
                 values.append(record["tpot_ms"])
 
         if values:
