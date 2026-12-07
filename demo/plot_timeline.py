@@ -1,6 +1,7 @@
 import argparse
 from pathlib import Path
 import json
+import math
 
 
 def parse_args():
@@ -28,7 +29,32 @@ def load_run_data(run_dir, policy, seed):
 
     return data
 
+def get_bin_index(timestamp, bin_size):
+    return math.floor(timestamp / bin_size)
 
+
+def group_by_time(records, time_key, bin_size):
+    if bin_size <= 0:
+        raise ValueError("Bin size must be positive")
+
+    bins = {}
+
+    for record in records:
+        timestamp = record[time_key]
+
+        if timestamp < 0:
+            continue
+
+        index = get_bin_index(timestamp, bin_size)
+
+        if index not in bins:
+            bins[index] = []
+
+        bins[index].append(record)
+
+    return bins
+
+    
 def main():
     args = parse_args()
 
