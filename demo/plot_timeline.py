@@ -37,6 +37,17 @@ def load_run_data(run_dir, policy, seed):
 
     return data
 
+
+def load_trace(run_dir, seed):
+    path = run_dir / f"trace_seed{seed}.json"
+
+    with open(path, "r") as f:
+        data = json.load(f)
+
+    return data
+
+
+
 def get_bin_index(timestamp, bin_size):
     return math.floor(timestamp / bin_size)
 
@@ -76,6 +87,16 @@ def compute_arrival_rate(requests, bin_size):
 
     return arrival_rate
 
+
+
+def compute_trace_arrival_rate(trace, bin_size):
+    requests = []
+
+    for record in trace:
+        requests.append({"arrival_s": record["t"]})
+
+    return compute_arrival_rate(requests, bin_size)
+    
 
 def compute_queue_metrics(timeline, bin_size):
     bins = group_by_time(timeline, "t", bin_size)
