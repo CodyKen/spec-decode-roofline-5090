@@ -77,21 +77,22 @@ def test_invalid_bin_size():
 
 
 @pytest.mark.parametrize(
+    "run_name, summary_name",
+    [
+        ("20261110_153312_main", "e7_goodput_main.json"),
+        ("20261110_162559_high", "e7_goodput_high.json"),
+    ]
+)
+@pytest.mark.parametrize(
     "policy",
     ["nosd", "k3", "doc_table", "ours_profile"]
 )
-
 @pytest.mark.parametrize("seed", [101, 102, 103])
-def test_goodput_consistency(policy, seed):
-    """Compare timeline goodput with the original summary."""
+def test_goodput_consistency(run_name, summary_name, policy, seed):
+    """Compare timeline goodput with the original summaries."""
 
-    run_dir = Path(
-        "results/raw/e7/20261110_153312_main"
-    )
-
-    summary_path = Path(
-        "results/summary/e7_goodput_main.json"
-    )
+    run_dir = Path("results/raw/e7") / run_name
+    summary_path = Path("results/summary") / summary_name
 
     with open(summary_path, "r") as f:
         summary = json.load(f)
@@ -111,5 +112,5 @@ def test_goodput_consistency(policy, seed):
     )
 
     assert actual_goodput == pytest.approx(
-        expected_goodput, abs=1e-9
+        expected_goodput, abs=1e-9, rel=0
     )

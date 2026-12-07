@@ -114,5 +114,5 @@ python -m pytest -q tests/test_timeline.py
 
 The tests verify metric aggregation, missing values,
 time alignment, and goodput consistency against
-the original moderate-load summary across four
+the original moderate-load and high-load summaries across four
 policies and three seeds.
